@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Browser Data - Phone Shop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-success {
+            background: #4ecdc4;
+        }
+
+        .btn-success:hover {
+            background: #45b7b8;
+        }
+
+        .status {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .status.success {
+            background: rgba(76, 175, 80, 0.3);
+            border: 2px solid #4caf50;
+        }
+
+        .status.error {
+            background: rgba(244, 67, 54, 0.3);
+            border: 2px solid #f44336;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧹 Clear Browser Data</h1>
+        <p style="text-align: center; font-size: 18px; margin-bottom: 30px;">
+            Trang này giúp bạn xóa tất cả dữ liệu trình duyệt và reset trạng thái ứng dụng.
+        </p>
+
+        <div class="info">
+            <h3>📋 Hướng dẫn:</h3>
+            <ol>
+                <li>Nhấn nút "🗑️ Xóa tất cả dữ liệu" để xóa localStorage, sessionStorage và cookies</li>
+                <li>Nhấn nút "🏠 Về ứng dụng" để truy cập ứng dụng với trạng thái mới</li>
+                <li>Kiểm tra xem nút đăng nhập có hiển thị không</li>
+            </ol>
+        </div>
+
+        <div id="status" class="status">
+            <strong>Trạng thái hiện tại:</strong><br>
+            <span id="tokenStatus">Đang kiểm tra...</span>
+        </div>
+
+        <div style="text-align: center;">
+            <button class="btn" onclick="clearAllData()">🗑️ Xóa tất cả dữ liệu</button>
+            <button class="btn btn-success" onclick="goToApp()">🏠 Về ứng dụng</button>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function checkStatus() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            const statusEl = document.getElementById('tokenStatus');
+
+            let status = '';
+            if (token) {
+                status += `✅ Có token: ${token.substring(0, 20)}...<br>`;
+            } else {
+                status += '❌ Không có token<br>';
+            }
+
+            if (user) {
+                status += `✅ Có user data: ${user}<br>`;
+            } else {
+                status += '❌ Không có user data<br>';
+            }
+
+            status += `🌐 Current URL: ${window.location.href}`;
+            statusEl.innerHTML = status;
+        }
+
+        function clearAllData() {
+            console.log('🧹 Clearing all browser data...');
+
+            try {
+                // Clear localStorage
+                localStorage.clear();
+
+                // Clear sessionStorage
+                sessionStorage.clear();
+
+                // Clear cookies
+                document.cookie.split(";").forEach(function (c) {
+                    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+                });
+
+                // Clear any cached data
+                if ('caches' in window) {
+                    caches.keys().then(function (names) {
+                        for (let name of names) {
+                            caches.delete(name);
+                        }
+                    });
+                }
+
+                document.getElementById('result').innerHTML = `
+                    <div class="status success">
+                        ✅ Đã xóa tất cả dữ liệu thành công!<br>
+                        - localStorage: cleared<br>
+                        - sessionStorage: cleared<br>
+                        - cookies: cleared<br>
+                        - caches: cleared
+                    </div>
+                `;
+
+                checkStatus();
+
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <div class="status error">
+                        ❌ Lỗi khi xóa dữ liệu: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function goToApp() {
+            // Clear data one more time before redirecting
+            localStorage.clear();
+            sessionStorage.clear();
+
+            // Redirect to app
+            window.location.href = 'http://localhost:5175';
+        }
+
+        // Check status on load
+        checkStatus();
+
+        // Auto-clear on page load
+        window.addEventListener('load', function () {
+            console.log('🧹 Auto-clearing data on page load...');
+            localStorage.clear();
+            sessionStorage.clear();
+        });
+    </script>
+</body>
+
+</html>
